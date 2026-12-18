@@ -160,6 +160,8 @@
   .home-card .tx span { display: block; font-size: 13px; color: var(--cinzat); margin-top: 2px; }
   .home-card .seta { font-size: 26px; color: var(--azul2); font-weight: 700; }
   #ag-novo { margin-bottom: 16px; }
+  label.check { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #1d2733; margin: 14px 0 6px; }
+  label.check input { width: auto; margin: 0; }
   /* Notebook/tablet: a agenda ocupa a tela toda */
   @media (min-width: 900px) {
     body.agenda-larga main { max-width: none; padding: 20px 32px 60px; }
@@ -311,9 +313,12 @@
 
     <div class="card hidden" id="ag-form">
       <div class="titulo" id="ag-form-titulo">Novo evento</div>
-      <label>Data</label>
-      <input id="ag-data" type="date">
       <div class="filtros" style="margin-top:0">
+        <div><label>Data de início</label><input id="ag-data" type="date"></div>
+        <div><label>Data de fim <small>(opcional)</small></label><input id="ag-data-fim" type="date"></div>
+      </div>
+      <label class="check"><input id="ag-dia-inteiro" type="checkbox"> Dia inteiro (sem horário)</label>
+      <div class="filtros" id="ag-horas" style="margin-top:0">
         <div><label>Início</label><input id="ag-inicio" type="time"></div>
         <div><label>Fim</label><input id="ag-fim" type="time"></div>
       </div>
@@ -354,7 +359,7 @@
 
 <script>
   var ESTADO = null;
-  var COR = { 'Crianças e Juniores': '#ED7D31', 'Adolescentes e Jovens': '#70AD47', Mulheres: '#7030A0', Homens: '#2E75B6', Uniora: '#44546A', Diaconato: '#1B9E8F', DEBQ: '#BF8F00' };
+  var COR = { 'Crianças e Juniores': '#ED7D31', 'Adolescentes e Jovens': '#70AD47', Mulheres: '#7030A0', Homens: '#2E75B6', Uniora: '#44546A', Diaconato: '#1B9E8F', DEBQ: '#BF8F00', 'Administração Geral': '#1F4E79' };
   var TIPO = 'Entrada';
   var ARQUIVO_B64 = null, ARQUIVO_MIME = null, ARQUIVO_NOME = null;
   var TOKEN = null;
@@ -848,7 +853,8 @@
   function corEvento(e) { return COR[e.coordenadoria] || '#595959'; }
 
   function cardEvento(e) {
-    var horario = e.inicio ? e.inicio + (e.fim ? ' às ' + e.fim : '') : 'Horário a combinar';
+    var horario = e.diaInteiro ? 'Dia inteiro' : (e.inicio ? e.inicio + (e.fim ? ' às ' + e.fim : '') : 'Horário a combinar');
+    var periodo = dataBR(e.dataISO) + (e.dataFimISO && e.dataFimISO !== e.dataISO ? ' a ' + dataBR(e.dataFimISO) : '');
     var selo = e.status === 'Pendente'
       ? ' <span class="status st-Pendente">' + (e.pedidoExclusao ? 'Pedido de exclusão' : 'Aguardando aprovação') + '</span>'
       : '';
@@ -859,7 +865,7 @@
         '<button class="verm" onclick="excluirEvento(' + e.linha + ')">' + rotulo + '</button></div>';
     }
     return '<div class="evento" style="border-left-color:' + corEvento(e) + '">' +
-      '<div class="hora">' + dataBR(e.dataISO) + ' · ' + esc(horario) + '</div>' +
+      '<div class="hora">' + periodo + ' · ' + esc(horario) + '</div>' +
       '<div class="tit">' + esc(e.titulo) + selo + '</div>' +
       '<div class="det"><span class="tag" style="background:' + corEvento(e) + ';color:#fff">' + esc(e.coordenadoria) + '</span><span class="tag">' + esc(e.nivel) + '</span></div>' +
       (e.local ? '<div class="det">📍 ' + esc(e.local) + '</div>' : '') +
@@ -891,16 +897,28 @@
         .sort(function (a, b) { return ordenarAgenda(b, a); });
     } else {
       var mesAtual = hojeISO().slice(0, 7);
-      lista = filtrarAgenda(eventosVisiveis().filter(function (e) { return !e.passado && e.dataISO.slice(0, 7) === mesAtual; })).sort(ordenarAgenda);
+      var iniMes = mesAtual + '-01', fimMes = mesAtual + '-31';
+      lista = filtrarAgenda(eventosVisiveis().filter(function (e) { return !e.passado && e.dataISO <= fimMes && (e.dataFimISO || e.dataISO) >= iniMes; })).sort(ordenarAgenda);
     }
     $('ag-conteudo').innerHTML = lista.length ? lista.map(cardEvento).join('') : '<div class="vazio">Nenhum evento aqui.</div>';
+  }
+
+  function somaDiaISO(iso, n) {
+    var q = iso.split('-');
+    var d = new Date(+q[0], +q[1] - 1, +q[2] + n);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
 
   function renderCalendario() {
     if (!AG_MES) { var h = new Date(); AG_MES = { ano: h.getFullYear(), mes: h.getMonth() }; }
     var porDia = {};
     filtrarAgenda(eventosVisiveis()).forEach(function (e) {
-      (porDia[e.dataISO] = porDia[e.dataISO] || []).push(e);
+      var dia = e.dataISO, fimEv = e.dataFimISO || e.dataISO, n = 0;
+      while (dia <= fimEv && n < 62) {
+        (porDia[dia] = porDia[dia] || []).push(e);
+        dia = somaDiaISO(dia, 1);
+        n++;
+      }
     });
     var primeiro = new Date(AG_MES.ano, AG_MES.mes, 1).getDay();
     var dias = new Date(AG_MES.ano, AG_MES.mes + 1, 0).getDate();
@@ -948,6 +966,9 @@
     $('ag-data').value = e ? e.dataISO : hojeISO();
     $('ag-inicio').value = e ? e.inicio : '';
     $('ag-fim').value = e ? e.fim : '';
+    $('ag-data-fim').value = e && e.dataFimISO && e.dataFimISO !== e.dataISO ? e.dataFimISO : '';
+    $('ag-dia-inteiro').checked = !!(e && e.diaInteiro);
+    atualizarHorasAg();
     $('ag-titulo').value = e ? e.titulo : '';
     $('ag-desc').value = e ? e.descricao : '';
     $('ag-local').value = e ? e.local : '';
@@ -958,15 +979,20 @@
     window.scrollTo(0, 0);
   }
 
+  function atualizarHorasAg() { $('ag-horas').classList.toggle('hidden', $('ag-dia-inteiro').checked); }
+  $('ag-dia-inteiro').addEventListener('change', atualizarHorasAg);
+
   function avisoAgenda(t) { $('msg-agenda').innerHTML = '<div class="erro">' + esc(t) + '</div>'; }
 
   $('ag-salvar').addEventListener('click', function () {
     var p = {
       data: $('ag-data').value, inicio: $('ag-inicio').value, fim: $('ag-fim').value,
       titulo: $('ag-titulo').value.trim(), descricao: $('ag-desc').value.trim(), local: $('ag-local').value.trim(),
-      coordenadoria: $('ag-departamento').value, nivel: $('ag-nivel').value
+      coordenadoria: $('ag-departamento').value, nivel: $('ag-nivel').value,
+      dataFim: $('ag-data-fim').value, diaInteiro: $('ag-dia-inteiro').checked ? 'Sim' : 'Não'
     };
     if (!p.data) return avisoAgenda('Escolha a data.');
+    if (p.dataFim && p.dataFim < p.data) return avisoAgenda('A data de fim é antes da data de início.');
     if (!p.titulo) return avisoAgenda('Informe o título do evento.');
     if (!p.coordenadoria) return avisoAgenda('Escolha o departamento do evento.');
     if (!p.nivel) return avisoAgenda('Escolha o nível do evento.');
