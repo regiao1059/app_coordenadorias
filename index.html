@@ -104,7 +104,9 @@
   .pills { display: flex; gap: 8px; margin-bottom: 12px; }
   .pill { flex: 1; padding: 11px 6px; border-radius: 12px; border: 1.5px solid #d5dde8; background: #fff; font-family: var(--fonte); font-weight: 700; font-size: 13px; color: #4a5566; cursor: pointer; }
   .pill.on { border-color: var(--azul2); background: var(--azulc); color: var(--azul); }
-  .filtros { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 6px; }
+  .filtros { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-bottom: 6px; }
+  .filtros > div { min-width: 0; }
+  .filtros input { width: 100%; min-width: 0; box-sizing: border-box; -webkit-appearance: none; appearance: none; }
   .filtros select { font-size: 14px; padding: 11px 10px; }
   .evento { background: #fff; border: 1px solid var(--borda); border-left: 4px solid var(--azul2); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
   .evento .hora { font-size: 13px; font-weight: 700; color: var(--azul); }
@@ -121,7 +123,13 @@
   .cal .dia.hoje { border-color: var(--azul2); box-shadow: inset 0 0 0 1px var(--azul2); }
   .cal .dia.sel { background: var(--azulc); }
   .cal .dia .n { font-weight: 700; }
-  .cal .dia .pt { width: 6px; height: 6px; border-radius: 3px; background: var(--azul2); margin-top: auto; align-self: center; }
+  .cal .dia { min-height: 92px; align-items: stretch; overflow: hidden; }
+  .cal .dia .n { align-self: center; width: 26px; height: 26px; line-height: 26px; text-align: center; border-radius: 50%; }
+  .cal .dia.hoje .n { background: var(--azul2); color: #fff; }
+  .cal .dia.hoje { border-color: var(--borda); box-shadow: none; }
+  .cal .dia .faixas { display: flex; flex-direction: column; gap: 2px; width: calc(100% + 8px); margin: 4px -4px 0; }
+  .cal .dia .faixa { display: block; width: 100%; box-sizing: border-box; color: #fff; font-size: 10px; font-weight: 700; line-height: 1.35; padding: 3px 5px; border-radius: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+  .cal .dia .mais { font-size: 10px; font-weight: 700; color: var(--cinzat); padding-left: 4px; }
 
   /* topo compacto (telas internas) */
   .topo { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
@@ -151,6 +159,7 @@
   .home-card .tx b { display: block; font-size: 17px; font-weight: 800; }
   .home-card .tx span { display: block; font-size: 13px; color: var(--cinzat); margin-top: 2px; }
   .home-card .seta { font-size: 26px; color: var(--azul2); font-weight: 700; }
+  #ag-novo { margin-bottom: 16px; }
 </style>
 </head>
 <body>
@@ -823,6 +832,8 @@
   $('ag-f-departamento').addEventListener('change', function () { renderAgenda(); });
   $('ag-f-nivel').addEventListener('change', function () { renderAgenda(); });
 
+  function corEvento(e) { return COR[e.coordenadoria] || '#595959'; }
+
   function cardEvento(e) {
     var horario = e.inicio ? e.inicio + (e.fim ? ' às ' + e.fim : '') : 'Horário a combinar';
     var selo = e.status === 'Pendente'
@@ -834,13 +845,24 @@
       acoes = '<div class="acoes"><button class="editar" onclick="editarEvento(' + e.linha + ')">Editar</button>' +
         '<button class="verm" onclick="excluirEvento(' + e.linha + ')">' + rotulo + '</button></div>';
     }
-    return '<div class="evento">' +
+    return '<div class="evento" style="border-left-color:' + corEvento(e) + '">' +
       '<div class="hora">' + dataBR(e.dataISO) + ' · ' + esc(horario) + '</div>' +
       '<div class="tit">' + esc(e.titulo) + selo + '</div>' +
-      '<div class="det"><span class="tag">' + esc(e.coordenadoria) + '</span><span class="tag">' + esc(e.nivel) + '</span></div>' +
+      '<div class="det"><span class="tag" style="background:' + corEvento(e) + ';color:#fff">' + esc(e.coordenadoria) + '</span><span class="tag">' + esc(e.nivel) + '</span></div>' +
       (e.local ? '<div class="det">📍 ' + esc(e.local) + '</div>' : '') +
       (e.descricao ? '<div class="det">' + esc(e.descricao) + '</div>' : '') +
       acoes + '</div>';
+  }
+
+  // Estilo Google Agenda: cada evento vira uma faixa colorida com o nome; sobra vira "+N".
+  function gradeEventos(lista) {
+    var ordenados = lista.slice().sort(ordenarAgenda);
+    var mostra = ordenados.slice(0, 3);
+    var html = mostra.map(function (ev) {
+      return '<span class="faixa" style="background:' + corEvento(ev) + '">' + esc(ev.titulo) + '</span>';
+    }).join('');
+    if (ordenados.length > 3) html += '<span class="mais">+' + (ordenados.length - 3) + ' mais</span>';
+    return '<span class="faixas">' + html + '</span>';
   }
 
   function renderAgenda() {
@@ -870,7 +892,7 @@
     for (var d = 1; d <= dias; d++) {
       var iso = AG_MES.ano + '-' + String(AG_MES.mes + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
       cel += '<button class="dia' + (iso === hoje ? ' hoje' : '') + (iso === AG_DIA ? ' sel' : '') + '" onclick="escolherDia(\'' + iso + '\')">' +
-        '<span class="n">' + d + '</span>' + (porDia[iso] ? '<span class="pt"></span>' : '') + '</button>';
+        '<span class="n">' + d + '</span>' + (porDia[iso] ? gradeEventos(porDia[iso]) : '') + '</button>';
     }
     var topo = '<div class="mes-nav"><button onclick="mudarMes(-1)">‹</button><b>' + MESES_NOME[AG_MES.mes] + ' ' + AG_MES.ano + '</b><button onclick="mudarMes(1)">›</button></div>';
     var detalhe = '';
