@@ -298,7 +298,7 @@
   <section id="tela-agenda" class="tela hidden">
     <div class="titulo">Agenda de eventos</div>
     <div class="pills">
-      <button class="pill on" data-ag="proximos">Próximos</button>
+      <button class="pill on" data-ag="proximos">Este mês</button>
       <button class="pill" data-ag="calendario">Calendário</button>
       <button class="pill" data-ag="historico">Histórico</button>
       <button class="pill hidden" data-ag="aprovar" id="pill-aprovar">Aprovar</button>
@@ -890,7 +890,8 @@
       lista = filtrarAgenda(AGENDA.eventos.filter(function (e) { return e.passado; }))
         .sort(function (a, b) { return ordenarAgenda(b, a); });
     } else {
-      lista = filtrarAgenda(eventosVisiveis().filter(function (e) { return !e.passado; })).sort(ordenarAgenda);
+      var mesAtual = hojeISO().slice(0, 7);
+      lista = filtrarAgenda(eventosVisiveis().filter(function (e) { return !e.passado && e.dataISO.slice(0, 7) === mesAtual; })).sort(ordenarAgenda);
     }
     $('ag-conteudo').innerHTML = lista.length ? lista.map(cardEvento).join('') : '<div class="vazio">Nenhum evento aqui.</div>';
   }
