@@ -283,7 +283,7 @@
       <button class="pill" data-ag="historico">Histórico</button>
     </div>
     <div class="filtros">
-      <select id="ag-f-dono"></select>
+      <select id="ag-f-departamento"></select>
       <select id="ag-f-nivel"></select>
     </div>
     <button class="btn hidden" id="ag-novo">+ Novo evento</button>
@@ -302,8 +302,8 @@
       <textarea id="ag-desc" placeholder="Detalhes do evento"></textarea>
       <label>Local</label>
       <input id="ag-local" type="text" placeholder="Ex.: Templo sede">
-      <label>Dono do evento</label>
-      <select id="ag-dono"></select>
+      <label>Departamento do evento</label>
+      <select id="ag-departamento"></select>
       <label>Nível</label>
       <select id="ag-nivel"></select>
       <button class="btn" id="ag-salvar">Salvar evento</button>
@@ -790,21 +790,21 @@
   }
 
   function preencherOpcoesAgenda() {
-    var filtroDono = $('ag-f-dono').value, filtroNivel = $('ag-f-nivel').value, donoForm = $('ag-dono').value;
-    $('ag-f-dono').innerHTML = '<option value="">Todos os donos</option>' + AGENDA.coordenadorias.map(optAgenda).join('');
+    var filtroDepartamento = $('ag-f-departamento').value, filtroNivel = $('ag-f-nivel').value, departamentoForm = $('ag-departamento').value;
+    $('ag-f-departamento').innerHTML = '<option value="">Todos os departamentos</option>' + AGENDA.coordenadorias.map(optAgenda).join('');
     $('ag-f-nivel').innerHTML = '<option value="">Todos os níveis</option>' + AGENDA.niveis.map(optAgenda).join('');
-    var donos = AGENDA.usuario.secretario ? AGENDA.coordenadorias : AGENDA.usuario.grupos;
-    $('ag-dono').innerHTML = '<option value="">Escolha o dono</option>' + donos.map(optAgenda).join('');
+    var departamentos = AGENDA.usuario.secretario ? AGENDA.coordenadorias : AGENDA.usuario.grupos;
+    $('ag-departamento').innerHTML = '<option value="">Escolha o departamento</option>' + departamentos.map(optAgenda).join('');
     $('ag-nivel').innerHTML = '<option value="">Escolha o nível</option>' + AGENDA.niveis.map(optAgenda).join('');
-    $('ag-f-dono').value = filtroDono;
+    $('ag-f-departamento').value = filtroDepartamento;
     $('ag-f-nivel').value = filtroNivel;
-    $('ag-dono').value = donoForm;
+    $('ag-departamento').value = departamentoForm;
   }
 
   function filtrarAgenda(lista) {
-    var dono = $('ag-f-dono').value, nivel = $('ag-f-nivel').value;
+    var departamento = $('ag-f-departamento').value, nivel = $('ag-f-nivel').value;
     return lista.filter(function (e) {
-      return (!dono || e.coordenadoria === dono) && (!nivel || e.nivel === nivel);
+      return (!departamento || e.coordenadoria === departamento) && (!nivel || e.nivel === nivel);
     });
   }
 
@@ -820,7 +820,7 @@
       renderAgenda();
     });
   });
-  $('ag-f-dono').addEventListener('change', function () { renderAgenda(); });
+  $('ag-f-departamento').addEventListener('change', function () { renderAgenda(); });
   $('ag-f-nivel').addEventListener('change', function () { renderAgenda(); });
 
   function cardEvento(e) {
@@ -911,7 +911,7 @@
     $('ag-titulo').value = e ? e.titulo : '';
     $('ag-desc').value = e ? e.descricao : '';
     $('ag-local').value = e ? e.local : '';
-    $('ag-dono').value = e ? e.coordenadoria : '';
+    $('ag-departamento').value = e ? e.coordenadoria : '';
     $('ag-nivel').value = e ? e.nivel : '';
     $('msg-agenda').innerHTML = '';
     $('ag-form').classList.remove('hidden');
@@ -924,11 +924,11 @@
     var p = {
       data: $('ag-data').value, inicio: $('ag-inicio').value, fim: $('ag-fim').value,
       titulo: $('ag-titulo').value.trim(), descricao: $('ag-desc').value.trim(), local: $('ag-local').value.trim(),
-      coordenadoria: $('ag-dono').value, nivel: $('ag-nivel').value
+      coordenadoria: $('ag-departamento').value, nivel: $('ag-nivel').value
     };
     if (!p.data) return avisoAgenda('Escolha a data.');
     if (!p.titulo) return avisoAgenda('Informe o título do evento.');
-    if (!p.coordenadoria) return avisoAgenda('Escolha o dono do evento.');
+    if (!p.coordenadoria) return avisoAgenda('Escolha o departamento do evento.');
     if (!p.nivel) return avisoAgenda('Escolha o nível do evento.');
     if (p.inicio && p.fim && p.fim < p.inicio) return avisoAgenda('O horário de fim é antes do início.');
     var editando = AG_EDIT;
