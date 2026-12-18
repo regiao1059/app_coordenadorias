@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Administração Financeira - Região 1059</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+  :root {
+    --azul: #1F4E79; --azul2: #2E75B6; --azulc: #E8F1FA;
+    --cinzat: #5b6675; --borda: #e4eaf2;
+    --verde: #4E9A3A; --verdec: #DDF3D5; --verdet: #1E6B12;
+    --verm: #C0392B; --vermc: #FBE3E0; --vermt: #9C2A1F;
+    --pend: #FFF1C2; --pendt: #8A5A00;
+    --fonte: 'Google Sans', 'Plus Jakarta Sans', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; font-family: var(--fonte); background: #f3f6fa; color: #1d2733; -webkit-font-smoothing: antialiased; }
+
+  /* barra superior */
+  .topo { background: linear-gradient(135deg, #1F4E79 0%, #2E75B6 100%); color: #fff; padding: 16px 18px 14px; position: sticky; top: 0; z-index: 5; box-shadow: 0 2px 10px rgba(31,78,121,.18); }
+  .marca-linha1 { font-size: 12px; font-weight: 500; opacity: .85; letter-spacing: .2px; }
+  .marca-linha2 { font-size: 19px; font-weight: 800; letter-spacing: -.2px; line-height: 1.2; margin-top: 2px; }
+  .marca-linha3 { font-size: 13px; font-weight: 500; opacity: .92; }
+  #quem { display: block; margin-top: 8px; font-size: 12px; opacity: .9; }
+  #btn-sair { position: absolute; right: 14px; top: 16px; background: rgba(255,255,255,.16); color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 6px 14px; font-family: var(--fonte); font-weight: 700; font-size: 13px; cursor: pointer; }
+
+  main { padding: 16px 14px 100px; max-width: 520px; margin: 0 auto; }
+
+  /* navegação inferior */
+  nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--borda); display: flex; z-index: 5; box-shadow: 0 -4px 16px rgba(0,0,0,.04); padding-bottom: env(safe-area-inset-bottom); }
+  nav button { flex: 1; border: 0; background: none; padding: 12px 4px 10px; font-family: var(--fonte); font-size: 12px; font-weight: 600; color: var(--cinzat); cursor: pointer; }
+  nav button.ativo { color: var(--azul); }
+  nav button.ativo::before { content: ''; display: block; width: 28px; height: 3px; border-radius: 3px; background: var(--azul); margin: -12px auto 8px; }
+
+  /* cartões e títulos */
+  .card { background: #fff; border-radius: 18px; padding: 18px; margin-bottom: 14px; border: 1px solid var(--borda); box-shadow: 0 6px 20px rgba(31,78,121,.06); overflow: hidden; }
+  .titulo { font-weight: 800; color: var(--azul); margin: 2px 0 12px; font-size: 18px; letter-spacing: -.2px; }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--cinzat); margin: 14px 0 6px; }
+
+  /* campos */
+  input, select, textarea { width: 100%; font-family: var(--fonte); font-size: 16px; padding: 13px 14px; border: 1px solid #d5dde8; border-radius: 12px; background: #fff; color: #1d2733; min-width: 0; max-width: 100%; display: block; outline: none; transition: border-color .15s, box-shadow .15s; }
+  input:focus, select:focus, textarea:focus { border-color: var(--azul2); box-shadow: 0 0 0 3px rgba(46,117,182,.15); }
+  textarea { min-height: 70px; }
+  input[type="date"] { -webkit-appearance: none; appearance: none; min-height: 50px; }
+  input[type="file"] { font-size: 14px; padding: 10px; }
+
+  /* tipo de lançamento */
+  .chips { display: flex; gap: 10px; }
+  .chip { flex: 1; padding: 13px; border-radius: 12px; border: 1.5px solid #d5dde8; background: #fff; text-align: center; font-family: var(--fonte); font-weight: 700; font-size: 15px; color: #4a5566; cursor: pointer; }
+  .chip.on-entrada { border-color: var(--verde); background: var(--verdec); color: var(--verdet); }
+  .chip.on-saida { border-color: var(--verm); background: var(--vermc); color: var(--vermt); }
+
+  /* botões */
+  .btn { width: 100%; padding: 15px; border: 0; border-radius: 14px; font-family: var(--fonte); font-size: 16px; font-weight: 700; color: #fff; background: linear-gradient(135deg, #1F4E79, #2E75B6); margin-top: 18px; cursor: pointer; box-shadow: 0 6px 16px rgba(46,117,182,.25); }
+  .btn.verde { background: var(--verde); box-shadow: none; }
+  .btn.verm { background: var(--verm); box-shadow: none; }
+  .btn[disabled] { opacity: .5; cursor: default; }
+
+  /* avisos */
+  .aviso { background: #fff7d6; color: var(--pendt); border-radius: 12px; padding: 12px; font-size: 14px; margin-top: 12px; }
+  .erro { background: var(--vermc); color: var(--vermt); border-radius: 12px; padding: 12px; font-size: 14px; margin-top: 12px; }
+  .ok { background: var(--verdec); color: var(--verdet); border-radius: 12px; padding: 12px; font-size: 14px; margin-top: 12px; }
+  .prev { font-size: 14px; background: var(--azulc); color: #23496e; border-radius: 12px; padding: 12px; margin-top: 12px; }
+
+  /* saldos */
+  .grupo { display: flex; justify-content: space-between; align-items: center; border-radius: 16px; padding: 16px; margin-bottom: 12px; color: #fff; box-shadow: 0 6px 16px rgba(0,0,0,.08); }
+  .grupo .nome { font-weight: 800; font-size: 16px; }
+  .grupo .valor { font-weight: 800; font-size: 20px; letter-spacing: -.3px; }
+  .grupo .pend { font-size: 12px; opacity: .95; margin-top: 2px; }
+
+  /* extrato e aprovação */
+  .item { border-left: 4px solid #ccd5e1; padding: 12px 14px; background: #fff; border-radius: 14px; margin-bottom: 10px; border-top: 1px solid var(--borda); border-right: 1px solid var(--borda); border-bottom: 1px solid var(--borda); }
+  .item.entrada { border-left-color: var(--verde); }
+  .item.saida { border-left-color: var(--verm); }
+  .item .linha1 { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 15px; }
+  .item .det { font-size: 13px; color: var(--cinzat); margin-top: 4px; }
+  .status { display: inline-block; font-size: 11px; padding: 4px 9px; border-radius: 999px; font-weight: 700; }
+  .st-Aprovado { background: var(--verdec); color: var(--verdet); }
+  .st-Pendente { background: var(--pend); color: var(--pendt); }
+  .st-Recusado { background: var(--vermc); color: var(--vermt); }
+  .ver { color: var(--azul2); font-weight: 700; text-decoration: none; }
+  .acoes { display: flex; gap: 10px; margin-top: 10px; }
+  .acoes button { flex: 1; padding: 11px; border-radius: 12px; border: 0; font-family: var(--fonte); font-weight: 700; color: #fff; cursor: pointer; }
+  .acoes .verde { background: var(--verde); }
+  .acoes .verm { background: var(--verm); }
+  .vazio { text-align: center; color: var(--cinzat); padding: 28px 8px; font-size: 14px; }
+
+  /* carregando */
+  .carregando { position: fixed; inset: 0; background: rgba(243,246,250,.8); display: none; align-items: center; justify-content: center; font-weight: 700; color: var(--azul); z-index: 9; }
+  .carregando.on { display: flex; }
+  .hidden { display: none !important; }
+
+  /* tela de login: caixa centralizada e logo embaixo */
+  .login-tela { min-height: calc(100vh - 150px); display: flex; flex-direction: column; }
+  .login-caixa { flex: 1; display: flex; align-items: center; justify-content: center; padding: 8px 0; }
+  .login-card { width: 100%; max-width: 380px; background: #fff; border-radius: 22px; padding: 28px 24px; border: 1px solid var(--borda); box-shadow: 0 14px 40px rgba(31,78,121,.12); }
+  .login-card .titulo { font-size: 22px; text-align: center; margin-bottom: 4px; }
+  .login-sub { text-align: center; color: var(--cinzat); font-size: 13px; margin-bottom: 6px; }
+  .login-logo { position: fixed; left: 0; right: 0; bottom: 18px; display: flex; justify-content: center; pointer-events: none; z-index: 1; }
+  .login-logo img { width: 210px; max-width: 62%; height: auto; display: block; }
+</style>
+</head>
+<body>
+
+<div class="topo">
+  <div class="marca-linha1">Administração Financeira</div>
+  <div class="marca-linha2">Coordenadorias</div>
+  <div class="marca-linha3">Região 1059.</div>
+  <small id="quem">Carregando…</small>
+  <button id="btn-sair" class="hidden">Sair</button>
+</div>
+
+<main>
+  <!-- LOGIN -->
+  <section id="tela-login" class="tela hidden login-tela">
+    <div class="login-caixa">
+      <div class="login-card">
+        <label>Login</label>
+        <input id="l-email" type="text" autocomplete="username" autocapitalize="none">
+        <label>Senha</label>
+        <input id="l-senha" type="password" autocomplete="current-password">
+        <button class="btn" id="btn-entrar">Entrar</button>
+        <div id="msg-login"></div>
+      </div>
+    </div>
+    <div class="login-logo">
+      <img src="logo.png" alt="Quadrangular Região 1059">
+    </div>
+  </section>
+
+  <!-- LANÇAR -->
+  <section id="tela-lancar" class="tela hidden">
+    <div class="card">
+      <div class="titulo">Novo lançamento</div>
+
+      <label>Coordenadoria</label>
+      <select id="f-grupo"></select>
+
+      <label>Tipo</label>
+      <div class="chips">
+        <button type="button" class="chip" id="t-entrada">Entrada</button>
+        <button type="button" class="chip" id="t-saida">Saída</button>
+      </div>
+
+      <label>Categoria</label>
+      <select id="f-cat"></select>
+
+      <label>Valor (R$)</label>
+      <input id="f-valor" type="text" inputmode="decimal" placeholder="0,00">
+
+      <div id="prev" class="prev hidden"></div>
+
+      <label>Data</label>
+      <input id="f-data" type="date">
+
+      <label>Descrição</label>
+      <input id="f-desc" type="text" placeholder="Ex.: compra de material">
+
+      <label>Comprovante <span id="comp-obr">(obrigatório em saída)</span></label>
+      <input id="f-arq" type="file" accept="image/*,application/pdf">
+      <div class="prev" id="comp-dica"></div>
+      <div class="aviso" id="comp-info" style="display:none"></div>
+
+      <button class="btn" id="btn-enviar">Enviar lançamento</button>
+      <div id="msg-lancar"></div>
+    </div>
+  </section>
+
+  <!-- SALDOS -->
+  <section id="tela-saldos" class="tela hidden">
+    <div id="total-saldos"></div>
+    <div class="titulo">Saldos das coordenadorias</div>
+    <div id="lista-saldos"></div>
+  </section>
+
+  <!-- EXTRATO -->
+  <section id="tela-extrato" class="tela hidden">
+    <div class="titulo">Extrato</div>
+    <div id="lista-extrato"></div>
+  </section>
+
+  <!-- APROVAR -->
+  <section id="tela-aprovar" class="tela hidden">
+    <div class="titulo">Aguardando aprovação</div>
+    <div id="lista-aprovar"></div>
+  </section>
+</main>
+
+<nav id="menu" class="hidden">
+  <button data-tela="lancar" class="ativo">➕ Lançar</button>
+  <button data-tela="saldos">💰 Saldos</button>
+  <button data-tela="extrato">📋 Extrato</button>
+  <button data-tela="aprovar" id="menu-aprovar" class="hidden">✅ Aprovar</button>
+</nav>
+
+<div class="carregando" id="carregando">Aguarde…</div>
+
+<script>
+  var ESTADO = null;
+  var COR = { 'Crianças e Juniores': '#ED7D31', 'Adolescentes e Jovens': '#70AD47', Mulheres: '#7030A0', Homens: '#2E75B6', Uniora: '#44546A', Diaconato: '#1B9E8F', DEBQ: '#BF8F00' };
+  var TIPO = 'Entrada';
+  var ARQUIVO_B64 = null, ARQUIVO_MIME = null, ARQUIVO_NOME = null;
+  var TOKEN = null;
+  // Endereço do Apps Script (Implantar > Gerenciar implantações > URL). Não é segredo.
+  var API_URL = 'https://script.google.com/macros/s/AKfycbxsnvVyWXc1aVNXqgQZlMlFyKIAe263cUOHrGvqYV2Do531nIdlOnHuJgm3Bn_uxqadPw/exec';
+
+  // Chama o backend. ok recebe os dados; falha recebe um Error com a mensagem.
+  function chamar(acao, args, ok, falha) {
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ acao: acao, args: args })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (r.ok) ok(r.dados);
+        else falha(new Error(r.erro || 'Erro desconhecido.'));
+      })
+      .catch(function () {
+        falha(new Error('Sem conexão com o servidor. Verifique a internet e tente de novo.'));
+      });
+  }
+  try { TOKEN = localStorage.getItem('ieq_token'); } catch (e) { TOKEN = null; }
+
+  function reais(n) {
+    return (Number(n) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+  function $(id) { return document.getElementById(id); }
+  function mostrarCarregando(on) { $('carregando').classList.toggle('on', !!on); }
+  function esc(t) {
+    return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function dataBR(iso) { var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+  function hojeISO() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  // ---------------------------------------------------------- navegação
+  document.querySelectorAll('nav button').forEach(function (b) {
+    b.addEventListener('click', function () { mostrarTela(b.getAttribute('data-tela')); });
+  });
+  function mostrarTela(nome) {
+    document.querySelectorAll('.tela').forEach(function (t) { t.classList.add('hidden'); });
+    $('tela-' + nome).classList.remove('hidden');
+    document.querySelectorAll('nav button').forEach(function (b) {
+      b.classList.toggle('ativo', b.getAttribute('data-tela') === nome);
+    });
+    if (nome === 'saldos') renderSaldos();
+    if (nome === 'extrato') renderExtrato();
+    if (nome === 'aprovar') renderAprovar();
+    window.scrollTo(0, 0);
+  }
+
+  // ---------------------------------------------------------- carregar
+  function carregar() {
+    if (!TOKEN) return mostrarLogin('');
+    mostrarCarregando(true);
+    chamar('carregarEstado', [TOKEN],
+        function (estado) {
+        mostrarCarregando(false);
+        ESTADO = estado;
+        $('quem').textContent = estado.usuario.nome + (estado.usuario.secretario ? ' · Secretário' : ' · Coordenador ' + (estado.usuario.grupos || []).join(', '));
+        if (estado.usuario.secretario) $('menu-aprovar').classList.remove('hidden');
+        $('menu').classList.remove('hidden');
+        $('btn-sair').classList.remove('hidden');
+        preencherFormulario();
+        renderSaldos();
+        mostrarTela('lancar');
+      },
+        function (e) {
+        mostrarCarregando(false);
+        if (/expirou|não tem acesso/.test(e.message)) {
+          TOKEN = null;
+          try { localStorage.removeItem('ieq_token'); } catch (x) {}
+          return mostrarLogin(e.message);
+        }
+        mostrarTela('lancar');
+        erro(e.message);
+      });
+  }
+
+  function erro(t) {
+    var m = $('msg-lancar');
+    if (m) m.innerHTML = '<div class="erro">' + esc(t) + '</div>';
+  }
+
+  $('btn-sair').addEventListener('click', function () {
+    var t = TOKEN;
+    TOKEN = null;
+    try { localStorage.removeItem('ieq_token'); } catch (e) {}
+    $('btn-sair').classList.add('hidden');
+    mostrarLogin('Você saiu. Entre de novo para continuar.');
+    if (t) chamar('sair', [t], function () {}, function () {});
+  });
+
+  function mostrarLogin(msg) {
+    ESTADO = null;
+    $('btn-sair').classList.add('hidden');
+    $('menu').classList.add('hidden');
+    $('quem').textContent = '';
+    document.querySelectorAll('.tela').forEach(function (t) { t.classList.add('hidden'); });
+    $('tela-login').classList.remove('hidden');
+    $('msg-login').innerHTML = msg ? '<div class="erro">' + esc(msg) + '</div>' : '';
+  }
+
+  $('btn-entrar').addEventListener('click', function () {
+    var email = $('l-email').value.trim();
+    var senha = $('l-senha').value;
+    if (!email || !senha) { $('msg-login').innerHTML = '<div class="erro">Informe o login e a senha.</div>'; return; }
+    $('btn-entrar').disabled = true;
+    mostrarCarregando(true);
+    chamar('entrar', [email, senha],
+        function (r) {
+        try { localStorage.setItem('ieq_token', r.token); } catch (e) {}
+        TOKEN = r.token;
+        $('l-senha').value = '';
+        $('btn-entrar').disabled = false;
+        mostrarCarregando(false);
+        carregar();
+      },
+        function (e) {
+        $('btn-entrar').disabled = false;
+        mostrarCarregando(false);
+        $('msg-login').innerHTML = '<div class="erro">' + esc(e.message) + '</div>';
+      });
+  });
+
+  function preencherFormulario() {
+    var g = $('f-grupo');
+    g.innerHTML = ESTADO.permitidos.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('');
+    $('f-data').value = hojeISO();
+    atualizarCategorias();
+  }
+
+  function setTipo(t) {
+    TIPO = t;
+    $('t-entrada').className = 'chip' + (t === 'Entrada' ? ' on-entrada' : '');
+    $('t-saida').className = 'chip' + (t === 'Saída' ? ' on-saida' : '');
+    $('comp-obr').textContent = '(obrigatório)';
+    $('f-desc').placeholder = t === 'Saída' ? 'Ex.: compra de material' : 'Ex.: Entradas cantina';
+    $('comp-dica').textContent = t === 'Saída'
+      ? 'Nota fiscal com CNPJ da região (preferencialmente escaneada).'
+      : 'Comprovante de depósito na conta da região.';
+    atualizarCategorias();
+    atualizarPrevia();
+  }
+  $('t-entrada').addEventListener('click', function () { setTipo('Entrada'); });
+  $('t-saida').addEventListener('click', function () { setTipo('Saída'); });
+
+  function atualizarCategorias() {
+    if (!ESTADO) return;
+    var cats = ESTADO.taxas.filter(function (t) {
+      return TIPO === 'Saída' ? t.cat === 'Despesa' : t.cat !== 'Despesa';
+    });
+    $('f-cat').innerHTML = cats.map(function (t) {
+      return '<option value="' + esc(t.cat) + '">' + esc(t.cat) + (TIPO === 'Entrada' ? ' (' + Math.round(t.pct * 100) + '%)' : '') + '</option>';
+    }).join('');
+    atualizarPrevia();
+  }
+  $('f-cat').addEventListener('change', atualizarPrevia);
+  $('f-valor').addEventListener('input', atualizarPrevia);
+  $('f-grupo').addEventListener('change', atualizarPrevia);
+
+  function valorNumero(texto) {
+    var s = String(texto || '').replace(/\./g, '').replace(',', '.');
+    var n = Number(s);
+    return isNaN(n) ? 0 : n;
+  }
+
+  function atualizarPrevia() {
+    if (!ESTADO) return;
+    var v = valorNumero($('f-valor').value);
+    var prev = $('prev');
+    if (!v || TIPO !== 'Entrada') {
+      prev.classList.add('hidden');
+    } else {
+      var t = ESTADO.taxas.filter(function (x) { return x.cat === $('f-cat').value; })[0];
+      var pct = t ? t.pct : 0;
+      var taxa = v * pct;
+      prev.innerHTML = 'Taxa de ' + Math.round(pct * 100) + '%: <b>' + reais(taxa) + '</b>. A coordenadoria recebe <b>' + reais(v - taxa) + '</b>.';
+      prev.classList.remove('hidden');
+    }
+    var saidaSaldo = ESTADO.resumos.filter(function (r) { return r.grupo === $('f-grupo').value; })[0];
+    if (TIPO === 'Saída' && saidaSaldo) {
+      $('comp-info').style.display = 'block';
+      $('comp-info').textContent = 'Disponível em ' + saidaSaldo.grupo + ': ' + reais(saidaSaldo.disponivel);
+    } else {
+      $('comp-info').style.display = 'none';
+    }
+  }
+
+  // ---------------------------------------------------------- arquivo
+  $('f-arq').addEventListener('change', function () {
+    var f = this.files[0];
+    ARQUIVO_B64 = null;
+    if (!f) return;
+    ARQUIVO_NOME = f.name;
+    ARQUIVO_MIME = f.type || 'application/octet-stream';
+    if (f.type.indexOf('image/') === 0) {
+      reduzirImagem(f, function (b64, mime) { ARQUIVO_B64 = b64; ARQUIVO_MIME = mime; });
+    } else {
+      var leitor = new FileReader();
+      leitor.onload = function () { ARQUIVO_B64 = leitor.result.split(',')[1]; };
+      leitor.readAsDataURL(f);
+    }
+  });
+
+  // reduz fotos grandes do celular antes de enviar (mais rápido e dentro do limite)
+  function reduzirImagem(arquivo, pronto) {
+    var img = new Image();
+    var url = URL.createObjectURL(arquivo);
+    img.onload = function () {
+      var max = 1600, w = img.width, h = img.height;
+      var escala = Math.min(1, max / Math.max(w, h));
+      var c = document.createElement('canvas');
+      c.width = Math.round(w * escala); c.height = Math.round(h * escala);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      var dados = c.toDataURL('image/jpeg', 0.85);
+      URL.revokeObjectURL(url);
+      pronto(dados.split(',')[1], 'image/jpeg');
+    };
+    img.onerror = function () {
+      var leitor = new FileReader();
+      leitor.onload = function () { pronto(leitor.result.split(',')[1], arquivo.type); };
+      leitor.readAsDataURL(arquivo);
+    };
+    img.src = url;
+  }
+
+  // ---------------------------------------------------------- enviar
+  $('btn-enviar').addEventListener('click', function () {
+    var msg = $('msg-lancar');
+    msg.innerHTML = '';
+    var grupo = $('f-grupo').value;
+    var valor = valorNumero($('f-valor').value);
+    var data = $('f-data').value;
+    var cat = $('f-cat').value;
+    var desc = $('f-desc').value.trim();
+    var temArquivo = !!$('f-arq').files[0];
+
+    if (!valor || valor <= 0) return erroEnvio('Informe um valor maior que zero.');
+    if (!data) return erroEnvio('Escolha a data.');
+    if (!temArquivo) return erroEnvio('Todo lançamento precisa de comprovante. Tire uma foto ou escolha o arquivo.');
+
+    var espera = setInterval(function () {}, 100);
+    $('btn-enviar').disabled = true;
+    mostrarCarregando(true);
+
+    function lancarAgora(comp) {
+      chamar('lancar', [TOKEN, { grupo: grupo, tipo: TIPO, cat: cat, valor: valor, data: data, desc: desc, comp: comp }],
+        function () {
+          clearInterval(espera);
+          mostrarCarregando(false);
+          $('btn-enviar').disabled = false;
+          limparFormulario();
+          msg.innerHTML = '<div class="ok">Lançamento enviado. Aguardando aprovação do secretário.</div>';
+          carregar();
+        },
+        function (e) {
+          clearInterval(espera);
+          mostrarCarregando(false);
+          $('btn-enviar').disabled = false;
+          erroEnvio(e.message);
+        });
+    }
+
+    function esperarArquivo(cb, tentativas) {
+      if (!temArquivo || ARQUIVO_B64) return cb();
+      if (tentativas <= 0) return erroEnvio('Não consegui ler o arquivo. Tente de novo.');
+      setTimeout(function () { esperarArquivo(cb, tentativas - 1); }, 150);
+    }
+
+    esperarArquivo(function () {
+      if (!temArquivo) return lancarAgora('');
+      chamar('enviarComprovante', [TOKEN, grupo, ARQUIVO_NOME, ARQUIVO_MIME, ARQUIVO_B64],
+        function (r) { lancarAgora(r.url); },
+        function (e) {
+          clearInterval(espera);
+          mostrarCarregando(false);
+          $('btn-enviar').disabled = false;
+          erroEnvio(e.message);
+        });
+    }, 60);
+
+    function erroEnvio(t) {
+      clearInterval(espera);
+      mostrarCarregando(false);
+      $('btn-enviar').disabled = false;
+      msg.innerHTML = '<div class="erro">' + esc(t) + '</div>';
+    }
+  });
+
+  function limparFormulario() {
+    $('f-valor').value = '';
+    $('f-desc').value = '';
+    $('f-arq').value = '';
+    ARQUIVO_B64 = null;
+    $('f-data').value = hojeISO();
+    $('prev').classList.add('hidden');
+  }
+
+  // ---------------------------------------------------------- telas
+  function renderSaldos() {
+    if (!ESTADO) return;
+    var total = '';
+    if (ESTADO.usuario.secretario) {
+      var soma = ESTADO.resumos.reduce(function (acc, r) { return acc + (Number(r.saldo) || 0); }, 0);
+      total = '<div class="grupo" style="background:linear-gradient(135deg,#1F4E79,#2E75B6);margin-bottom:16px;">' +
+        '<div><div class="nome">Saldo total em caixa</div>' +
+        '<div class="pend">Soma de todas as coordenadorias</div></div>' +
+        '<div class="valor">' + reais(soma) + '</div></div>';
+    }
+    $('total-saldos').innerHTML = total;
+    $('lista-saldos').innerHTML = ESTADO.resumos.map(function (r) {
+      var minha = ESTADO.usuario.grupos.indexOf(r.grupo) >= 0 ? ' · sua coordenadoria' : '';
+      return '<div class="grupo" style="background:' + COR[r.grupo] + '">' +
+        '<div><div class="nome">' + esc(r.grupo) + '</div>' +
+        '<div class="pend">' + (r.pendentes ? r.pendentes + ' aguardando aprovação' : 'Sem pendências') + minha + '</div></div>' +
+        '<div class="valor">' + reais(r.saldo) + '</div></div>';
+    }).join('');
+  }
+
+  function renderExtrato() {
+    if (!ESTADO) return;
+    if (!ESTADO.extrato.length) {
+      $('lista-extrato').innerHTML = '<div class="vazio">Nenhum lançamento ainda.</div>';
+      return;
+    }
+    $('lista-extrato').innerHTML = ESTADO.extrato.map(function (l) {
+      var cls = l.tipo === 'Entrada' ? 'entrada' : 'saida';
+      var sinal = l.tipo === 'Entrada' ? '+' : '−';
+      var comp = l.comp ? ' · <a class="ver" href="' + esc(l.comp) + '" target="_blank">comprovante</a>' : '';
+      return '<div class="item ' + cls + '">' +
+        '<div class="linha1"><span>' + sinal + ' ' + reais(l.valor) + '</span>' +
+        '<span class="status st-' + esc(l.status) + '">' + esc(l.status) + '</span></div>' +
+        '<div class="det">' + dataBR(l.dataISO) + ' · ' + esc(l.grupo) + ' · ' + esc(l.cat) + '</div>' +
+        '<div class="det">' + esc(l.desc) + comp + '</div>' +
+        (l.status === 'Recusado' && l.obs ? '<div class="det" style="color:#9C0006">Motivo: ' + esc(l.obs) + '</div>' : '') +
+        '</div>';
+    }).join('');
+  }
+
+  function renderAprovar() {
+    if (!ESTADO || !ESTADO.usuario.secretario) return;
+    if (!ESTADO.pendentes.length) {
+      $('lista-aprovar').innerHTML = '<div class="vazio">Nenhum lançamento aguardando aprovação.</div>';
+      return;
+    }
+    $('lista-aprovar').innerHTML = ESTADO.pendentes.map(function (l, i) {
+      var cls = l.tipo === 'Entrada' ? 'entrada' : 'saida';
+      var comp = l.comp ? '<a class="ver" href="' + esc(l.comp) + '" target="_blank">Ver comprovante</a>' : '<span style="color:#9C0006">Sem comprovante</span>';
+      return '<div class="item ' + cls + '" id="pend-' + i + '">' +
+        '<div class="linha1"><span>' + esc(l.tipo) + ' · ' + reais(l.valor) + '</span><span>' + esc(l.grupo) + '</span></div>' +
+        '<div class="det">' + dataBR(l.dataISO) + ' · ' + esc(l.cat) + ' · por ' + esc(l.lancadoPor) + '</div>' +
+        '<div class="det">' + esc(l.desc) + ' · ' + comp + '</div>' +
+        '<div class="acoes">' +
+          '<button class="verde" onclick="aprovar(' + i + ')">Aprovar</button>' +
+          '<button class="verm" onclick="abrirRecusa(' + i + ')">Recusar</button>' +
+        '</div>' +
+        '<div id="recusa-' + i + '" class="hidden">' +
+          '<textarea id="motivo-' + i + '" placeholder="Motivo da recusa"></textarea>' +
+          '<button class="btn verm" onclick="recusar(' + i + ')">Confirmar recusa</button>' +
+        '</div>' +
+        '</div>';
+    }).join('');
+  }
+
+  function abrirRecusa(i) { $('recusa-' + i).classList.toggle('hidden'); }
+
+  function aprovar(i) { decidir(i, 'Aprovado', ''); }
+
+  function recusar(i) {
+    var motivo = $('motivo-' + i).value.trim();
+    if (!motivo) { alert('Escreva o motivo da recusa.'); return; }
+    decidir(i, 'Recusado', motivo);
+  }
+
+  function decidir(i, decisao, motivo) {
+    var l = ESTADO.pendentes[i];
+    mostrarCarregando(true);
+    chamar('decidir', [TOKEN, l.grupo, l.linha, decisao, motivo],
+        function () { mostrarCarregando(false); carregar(); mostrarTela('aprovar'); },
+        function (e) { mostrarCarregando(false); alert(e.message); });
+  }
+
+  // ---------------------------------------------------------- início
+  setTipo('Entrada');
+  carregar();
+</script>
+</body>
+</html>
