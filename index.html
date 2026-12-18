@@ -301,6 +301,7 @@
       <button class="pill on" data-ag="proximos">Próximos</button>
       <button class="pill" data-ag="calendario">Calendário</button>
       <button class="pill" data-ag="historico">Histórico</button>
+      <button class="pill hidden" data-ag="aprovar" id="pill-aprovar">Aprovar</button>
     </div>
     <div class="filtros">
       <select id="ag-f-departamento"></select>
@@ -338,7 +339,6 @@
   <section id="tela-aprovar" class="tela hidden">
     <div class="titulo">Aguardando aprovação</div>
     <div id="lista-aprovar"></div>
-    <div id="lista-aprovar-agenda"></div>
   </section>
 </main>
 
@@ -781,6 +781,7 @@
         preencherOpcoesAgenda();
         renderAgenda();
         renderAprovarAgenda();
+        atualizarPillAprovar();
         if (TELA_ATUAL === 'admin') renderAdmin();
       },
       function (e) {
@@ -879,6 +880,10 @@
 
   function renderAgenda() {
     if (!AGENDA) return;
+    if (AG_ABA === 'aprovar') {
+      $('ag-conteudo').innerHTML = htmlPendentesEv('agev-') || '<div class="vazio">Nenhum evento aguardando aprovação.</div>';
+      return;
+    }
     if (AG_ABA === 'calendario') return renderCalendario();
     var lista;
     if (AG_ABA === 'historico') {
@@ -993,17 +998,15 @@
       function (err) { mostrarCarregando(false); alert(err.message); });
   }
 
-  // ---------- aprovação de eventos (secretário, na aba Aprovar)
-  function renderAprovarAgenda() {
-    var box = $('lista-aprovar-agenda');
-    if (!box) return;
-    if (!AGENDA || !AGENDA.usuario.secretario || !AGENDA.pendentes.length) { box.innerHTML = ''; return; }
-    box.innerHTML = '<div class="titulo" style="margin-top:18px">Eventos aguardando aprovação</div>' +
+  // ---------- aprovação de eventos (secretário): aparece na aba Aprovar e na tela de eventos da Administração
+  function htmlPendentesEv(p) {
+    if (!AGENDA || !AGENDA.usuario.secretario || !AGENDA.pendentes.length) return '';
+    return '<div class="titulo" style="margin-top:18px">Eventos aguardando aprovação</div>' +
       AGENDA.pendentes.map(function (e, i) {
         var selo = e.pedidoExclusao ? '<span class="status st-Pendente">Pedido de exclusão</span>' : '';
         var sim = e.pedidoExclusao ? 'Confirmar exclusão' : 'Aprovar';
         var nao = e.pedidoExclusao ? 'Manter evento' : 'Recusar';
-        return '<div class="item" id="ev-pend-' + i + '">' +
+        return '<div class="item" id="' + p + 'item-' + i + '">' +
           '<div class="linha1"><span>' + dataBR(e.dataISO) + ' · ' + esc(e.inicio || 'sem horário') + '</span>' + selo + '</div>' +
           '<div class="det"><b>' + esc(e.titulo) + '</b> · ' + esc(e.coordenadoria) + ' · ' + esc(e.nivel) + '</div>' +
           (e.local ? '<div class="det">📍 ' + esc(e.local) + '</div>' : '') +
@@ -1011,19 +1014,35 @@
           (e.lancadoPor ? '<div class="det">Lançado por ' + esc(e.lancadoPor) + '</div>' : '') +
           '<div class="acoes">' +
             '<button class="verde" onclick="decidirEventoAt(' + e.linha + ', \'Aprovado\', \'\')">' + sim + '</button>' +
-            '<button class="verm" onclick="abrirRecusaEv(' + i + ')">' + nao + '</button>' +
+            '<button class="verm" onclick="abrirRecusaEv(\'' + p + '\', ' + i + ')">' + nao + '</button>' +
           '</div>' +
-          '<div id="ev-recusa-' + i + '" class="hidden">' +
-            '<textarea id="ev-motivo-' + i + '" placeholder="Motivo"></textarea>' +
-            '<button class="btn verm" onclick="recusarEv(' + e.linha + ', ' + i + ')">Confirmar</button>' +
+          '<div id="' + p + 'recusa-' + i + '" class="hidden">' +
+            '<textarea id="' + p + 'motivo-' + i + '" placeholder="Motivo"></textarea>' +
+            '<button class="btn verm" onclick="recusarEv(' + e.linha + ', \'' + p + '\', ' + i + ')">Confirmar</button>' +
           '</div></div>';
       }).join('');
   }
 
-  function abrirRecusaEv(i) { $('ev-recusa-' + i).classList.toggle('hidden'); }
+  function renderAprovarAgenda() { /* eventos ficam na aba Aprovar da Agenda */ }
 
-  function recusarEv(linha, i) {
-    var motivo = $('ev-motivo-' + i).value.trim();
+  function atualizarPillAprovar() {
+    var b = $('pill-aprovar');
+    if (!b) return;
+    var mostra = !!(AGENDA_ADMIN && AGENDA && AGENDA.usuario.secretario);
+    var n = mostra ? AGENDA.pendentes.length : 0;
+    b.classList.toggle('hidden', !mostra);
+    b.textContent = 'Aprovar' + (n ? ' (' + n + ')' : '');
+    if (!mostra && AG_ABA === 'aprovar') {
+      AG_ABA = 'proximos';
+      document.querySelectorAll('.pill').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-ag') === 'proximos'); });
+    }
+  }
+
+
+  function abrirRecusaEv(p, i) { $(p + 'recusa-' + i).classList.toggle('hidden'); }
+
+  function recusarEv(linha, p, i) {
+    var motivo = $(p + 'motivo-' + i).value.trim();
     if (!motivo) { alert('Escreva o motivo.'); return; }
     decidirEventoAt(linha, 'Recusado', motivo);
   }
